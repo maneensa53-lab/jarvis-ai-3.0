@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070b14">
+<title>JARVIS AI 3.0</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #070b14;
+  color: #eaf5ff;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  padding: 22px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #142b43;
+}
+
+.logo {
+  color: #39caff;
+  font-size: 23px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.status {
+  color: #37e6a1;
+  font-size: 12px;
+}
+
+main {
+  max-width: 700px;
+  margin: auto;
+  padding: 22px 16px 40px;
+}
+
+.core-area {
+  text-align: center;
+  padding: 35px 0 25px;
+}
+
+.core {
+  width: 155px;
+  height: 155px;
+  margin: auto;
+  border-radius: 50%;
+  border: 2px solid #36caff;
+  box-shadow: 0 0 25px #008cff66,
+              inset 0 0 30px #008cff44;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: pulse 3s infinite;
+}
+
+.core span {
+  font-size: 58px;
+  color: #40d9ff;
+  text-shadow: 0 0 25px #00aaff;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 45px #008cffaa,
+                inset 0 0 40px #008cff77;
+  }
+}
+
+.core-area h2 {
+  margin-top: 20px;
+  color: #42d4ff;
+  letter-spacing: 3px;
+}
+
+.core-area p {
+  margin-top: 9px;
+  color: #8ca9c4;
+  font-size: 13px;
+}
+
+.panel {
+  background: #101b2b;
+  border: 1px solid #1b3853;
+  border-radius: 15px;
+  padding: 17px;
+  margin-bottom: 17px;
+}
+
+.panel h3 {
+  color: #43ceff;
+  margin-bottom: 14px;
+}
+
+#chat {
+  height: 190px;
+  overflow-y: auto;
+  font-size: 14px;
+}
+
+.message {
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.jarvis { color: #45d5ff; }
+.user { color: #a7f5cb; }
+
+.input-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+input {
+  min-width: 0;
+  flex: 1;
+  background: #07111e;
+  border: 1px solid #28506e;
+  color: white;
+  padding: 13px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+button {
+  background: #087fbd;
+  color: white;
+  border: none;
+  padding: 12px 15px;
+  border-radius: 9px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active {
+  opacity: .7;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.actions button {
+  background: #142b42;
+  border: 1px solid #245477;
+  padding: 16px 8px;
+}
+
+.task {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid #26394d;
+  font-size: 14px;
+}
+
+.task button {
+  padding: 5px 9px;
+  background: #a83249;
+}
+
+footer {
+  text-align: center;
+  color: #59738c;
+  font-size: 11px;
+  padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">JARVIS AI 3.0</div>
+  <div class="status">● ONLINE</div>
+</header>
+
+<main>
+
+<section class="core-area">
+  <div class="core">
+    <span>◉</span>
+  </div>
+  <h2>J.A.R.V.I.S.</h2>
+  <p>PERSONAL ARTIFICIAL INTELLIGENCE</p>
+  <p id="clock"></p>
+</section>
+
+<section class="panel">
+  <h3>◈ Assistente</h3>
+
+  <div id="chat">
+    <div class="message jarvis">
+      JARVIS: Olá! Sou o teu assistente pessoal.
+      Como posso ajudar?
+    </div>
+  </div>
+
+  <div class="input-row">
+    <input id="question"
+      placeholder="Escreve uma mensagem..."
+      onkeydown="if(event.key==='Enter')sendMessage()">
+
+    <button onclick="sendMessage()">Enviar</button>
+    <button onclick="voiceInput()">🎤</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h3>◈ Centro de comandos</h3>
+  <div class="actions">
+    <button onclick="showSection('tasks')">📋 Tarefas</button>
+    <button onclick="showSection('memory')">🧠 Memória</button>
+    <button onclick="showSection('history')">💬 Histórico</button>
+    <button onclick="speak('Estou pronto para ajudar.')">🔊 Voz</button>
+  </div>
+</section>
+
+<section class="panel" id="tasks">
+  <h3>◈ Gestão de tarefas</h3>
+  <div class="input-row">
+    <input id="taskInput" placeholder="Nova tarefa...">
+    <button onclick="addTask()">+</button>
+  </div>
+  <div id="taskList"></div>
+</section>
+
+<section class="panel" id="memory">
+  <h3>◈ Memória pessoal</h3>
+  <input id="memoryInput" placeholder="Informação para guardar...">
+  <button onclick="saveMemory()">Guardar</button>
+  <div id="memoryList" style="margin-top:14px"></div>
+</section>
+
+<section class="panel" id="history">
+  <h3>◈ Histórico</h3>
+  <div id="historyList">Ainda sem histórico.</div>
+</section>
+
+</main>
+
+<footer>
+  JARVIS AI 3.0 · PERSONAL ASSISTANT
+  <br><br>
+  Versão inicial · IA externa ainda não ligada
+</footer>
+
+<script>
+const chat = document.getElementById("chat");
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  updateHistory();
+}
+
+function sendMessage() {
+  const input = document.getElementById("question");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMessage("TU: " + text, "user");
+  input.value = "";
+
+  const answer = "Sou o JARVIS AI 3.0. A minha interface já está ativa, mas ainda preciso de uma ligação a um modelo de inteligência artificial para responder de forma inteligente.";
+
+  setTimeout(() => {
+    addMessage("JARVIS: " + answer, "jarvis");
+  }, 400);
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    alert("A voz não é suportada neste navegador.");
+    return;
+  }
+
+  speechSynthesis.cancel();
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "pt-PT";
+  speech.rate = 0.95;
+  speechSynthesis.speak(speech);
+}
+
+function voiceInput() {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    alert("O reconhecimento de voz não está disponível neste navegador.");
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang = "pt-PT";
+  recognition.onresult = function(event) {
+    document.getElementById("question").value =
+      event.results[0][0].transcript;
+    sendMessage();
+  };
+  recognition.start();
+}
+
+function addTask() {
+  const input = document.getElementById("taskInput");
+  const value = input.value.trim();
+
+  if (!value) return;
+
+  const tasks = JSON.parse(localStorage.getItem("jarvisTasks") || "[]");
+  tasks.push(value);
+  localStorage.setItem("jarvisTasks", JSON.stringify(tasks));
+  input.value = "";
+  renderTasks();
+}
+
+function renderTasks() {
+  const tasks = JSON.parse(localStorage.getItem("jarvisTasks") || "[]");
+  const list = document.getElementById("taskList");
+  list.replaceChildren();
+
+  tasks.forEach((task, index) => {
+    const row = document.createElement("div");
+    row.className = "task";
+
+    const label = document.createElement("span");
+    label.textContent = "• " + task;
+
+    const remove = document.createElement("button");
+    remove.textContent = "X";
+    remove.onclick = () => {
+      tasks.splice(index, 1);
+      localStorage.setItem("jarvisTasks", JSON.stringify(tasks));
+      renderTasks();
+    };
+
+    row.append(label, remove);
+    list.appendChild(row);
+  });
+}
+
+function saveMemory() {
+  const input = document.getElementById("memoryInput");
+  const value = input.value.trim();
+
+  if (!value) return;
+
+  const memories = JSON.parse(localStorage.getItem("jarvisMemory") || "[]");
+  memories.push(value);
+  localStorage.setItem("jarvisMemory", JSON.stringify(memories));
+  input.value = "";
+  renderMemory();
+}
+
+function renderMemory() {
+  const memories = JSON.parse(localStorage.getItem("jarvisMemory") || "[]");
+  const list = document.getElementById("memoryList");
+  list.replaceChildren();
+
+  memories.forEach((memory, index) => {
+    const row = document.createElement("div");
+    row.className = "task";
+
+    const label = document.createElement("span");
+    label.textContent = "🧠 " + memory;
+
+    const remove = document.createElement("button");
+    remove.textContent = "X";
+    remove.onclick = () => {
+      memories.splice(index, 1);
+      localStorage.setItem("jarvisMemory", JSON.stringify(memories));
+      renderMemory();
+    };
+
+    row.append(label, remove);
+    list.appendChild(row);
+  });
+}
+
+function updateHistory() {
+  const messages = chat.querySelectorAll(".message");
+  const history = document.getElementById("historyList");
+  history.replaceChildren();
+
+  messages.forEach(message => {
+    const item = document.createElement("p");
+    item.textContent = message.textContent;
+    item.style.marginBottom = "10px";
+    history.appendChild(item);
+  });
+}
+
+function showSection(id) {
+  document.getElementById(id).scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleString("pt-PT");
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+renderTasks();
+renderMemory();
+</script>
+
+</body>
+</html>
